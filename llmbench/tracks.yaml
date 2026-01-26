@@ -1,0 +1,36 @@
+schema_version: 1
+
+tracks:
+  - id: llama_cpp.gguf.q4.vanilla
+    backend: "llama_cpp"
+    accepts_formats: ["gguf"]
+    quant: "q4"
+    defaults:
+      temperature: 0.0
+      top_p: 1.0
+      top_k: 0
+      seed: 42
+      stream: true
+    backend_flags:
+      # bewusst "vanilla": keine experimentellen speed-tricks als default
+      threads: "auto"
+      flash_attn: "auto"
+      gpu_layers: "auto"  # CPU-only -> 0; GPU -> so viel wie sinnvoll
+      mmap: true
+      mlock: false
+
+  - id: llama_cpp.gguf.q8.vanilla
+    backend: "llama_cpp"
+    accepts_formats: ["gguf"]
+    quant: "q8"
+    defaults:
+      temperature: 0.0
+      top_p: 1.0
+      top_k: 0
+      seed: 42
+      stream: true
+    backend_flags:
+      threads: "auto"
+      gpu_layers: "auto"
+      mmap: true
+      mlock: false

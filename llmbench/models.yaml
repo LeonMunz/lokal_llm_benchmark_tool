@@ -1,0 +1,42 @@
+schema_version: 1
+
+logical_models:
+  - id: ref_tiny
+    display_name: "Reference Tiny Model"
+    params_b: 1.5
+    family: "example-family"
+    license: "unknown"
+    tags: ["reference", "tiny", "instruct"]
+
+    artifacts:
+      - id: ref_tiny_gguf_q4
+        backend_compat: ["llama_cpp"]
+        format: "gguf"
+        quant: "q4"
+        ctx: 8192
+        source:
+          type: "huggingface"
+          repo: "ORG/REPO"
+          filename: "MODEL.Q4_K_M.gguf"
+          revision: "main"      # besser: commit hash oder tag
+        sha256: null            # optional aber empfohlen
+
+  - id: ref_mainstream
+    display_name: "Reference Mainstream Model"
+    params_b: 8.0
+    family: "example-family"
+    license: "unknown"
+    tags: ["reference", "mainstream", "instruct"]
+
+    artifacts:
+      - id: ref_mainstream_gguf_q4
+        backend_compat: ["llama_cpp"]
+        format: "gguf"
+        quant: "q4"
+        ctx: 8192
+        source:
+          type: "huggingface"
+          repo: "ORG/REPO"
+          filename: "MODEL.Q4_K_M.gguf"
+          revision: "main"
+        sha256: null

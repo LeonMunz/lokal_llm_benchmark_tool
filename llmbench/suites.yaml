@@ -1,0 +1,58 @@
+schema_version: 1
+
+suites:
+  - id: micro
+    description: "Kernel-level prompt+decode throughput"
+    runs:
+      warmup: 1
+      repeats: 5
+    cases:
+      - id: pp_512
+        kind: "prompt_processing"
+        prompt_tokens: 512
+        output_tokens: 0
+      - id: pp_2048
+        kind: "prompt_processing"
+        prompt_tokens: 2048
+        output_tokens: 0
+      - id: tg_128
+        kind: "generation"
+        prompt_tokens: 64
+        output_tokens: 128
+      - id: tg_512
+        kind: "generation"
+        prompt_tokens: 64
+        output_tokens: 512
+
+  - id: chat
+    description: "Interactive chat-like"
+    runs:
+      warmup: 1
+      repeats: 7
+    cases:
+      - id: chat_2k_256
+        kind: "chat"
+        prompt_tokens: 2048
+        output_tokens: 256
+
+  - id: server
+    description: "Concurrency + tail latency"
+    runs:
+      warmup: 1
+      repeats: 5
+    cases:
+      - id: conc_1
+        kind: "concurrency"
+        prompt_tokens: 512
+        output_tokens: 128
+        concurrency: 1
+      - id: conc_4
+        kind: "concurrency"
+        prompt_tokens: 512
+        output_tokens: 128
+        concurrency: 4
+      - id: conc_8
+        kind: "concurrency"
+        prompt_tokens: 512
+        output_tokens: 128
+        concurrency: 8

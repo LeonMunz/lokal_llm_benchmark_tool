@@ -116,6 +116,162 @@ Root‑Dateien (YAML) steuern das Verhalten:
 
 ---
 
+Hier ist der angepasste Markdown-Block für deine GitHub README-Datei:
+
+```md
+---
+
+### 6️⃣.1 Repo-Struktur (MVP, sauber erweiterbar)
+
+```text
+/llmbench
+  llmbench.yaml          # Was soll laufen (User config)
+  models.yaml            # Model Registry (logical models + artifacts)
+  tracks.yaml            # Track Definitionen (backend/format/quant + flags)
+  suites.yaml            # Workloads (micro/chat/longctx/server)
+  /src/llmbench/...
+  /results/              # JSON Reports (default output)
+  /cache/ (optional)     # nur wenn ihr cache im project wollt (sonst ~/.cache/llmbench)
+```
+
+---
+
+### 6️⃣.2 Konfigurationsdateien (Source of Truth)
+
+#### `models.yaml` – Registry (Logical Model + Artifacts)
+
+Ziel: User trägt ein, **was** getestet werden soll; das Tool weiß über Tracks **wie** es das ausführt.
+
+```yaml
+schema_version: 1
+
+logical_models:
+  - id: ref_tiny
+    display_name: "Reference Tiny Model"
+    params_b: 1.5
+    family: "example-family"
+    license: "unknown"
+    tags: ["reference", "tiny", "instruct"]
+
+    artifacts:
+      - id: ref_tiny_gguf_q4
+        backend_compat: ["llama_cpp"]
+        format: "gguf"
+        quant: "q4"
+        ctx: 8192
+        source:
+          type: "huggingface"
+          repo: "ORG/REPO"
+          filename: "MODEL.Q4_K_M.gguf"
+          revision: "main"      # besser: commit hash oder tag
+        sha256: null            # optional aber empfohlen
+```
+
+---
+
+#### `tracks.yaml` – Vergleichsklassen (Backend + Format + Quant + Flags)
+
+Ein Track definiert **Backend + Format + Quant + Default-Flags** (Äpfel-mit-Äpfeln).
+
+```yaml
+schema_version: 1
+
+tracks:
+  - id: llama_cpp.gguf.q4.vanilla
+    backend: "llama_cpp"
+    accepts_formats: ["gguf"]
+    quant: "q4"
+    defaults:
+      temperature: 0.0
+      top_p: 1.0
+      top_k: 0
+      seed: 42
+      stream: true
+    backend_flags:
+      threads: "auto"
+      flash_attn: "auto"
+      gpu_layers: "auto"
+      mmap: true
+      mlock: false
+```
+
+---
+
+#### `suites.yaml` – Workloads (token-basiert, reproduzierbar)
+
+Token-Budgets sind fix (keine “Textlänge raten”).
+
+```yaml
+schema_version: 1
+
+suites:
+  - id: micro
+    description: "Kernel-level prompt+decode throughput"
+    runs:
+      warmup: 1
+      repeats: 5
+    cases:
+      - id: pp_512
+        kind: "prompt_processing"
+        prompt_tokens: 512
+        output_tokens: 0
+      - id: tg_512
+        kind: "generation"
+        prompt_tokens: 64
+        output_tokens: 512
+```
+
+---
+
+#### `llmbench.yaml` – User-Steuerung (Auswahl + Matrix)
+
+Hier wählt der User: **Modelle/Tags**, **Tracks**, **Suites**.
+
+```yaml
+schema_version: 1
+
+selection:
+  logical_model_ids: ["ref_tiny", "ref_mainstream"]
+  tags_any: ["reference"]
+
+run:
+  tracks: ["llama_cpp.gguf.q4.vanilla"]
+  suites: ["micro", "chat"]
+  output_dir: "./results"
+  cache_dir: "~/.cache/llmbench"
+  fail_policy:
+    on_oom: "skip_case"       # skip_case | skip_model | abort
+    on_missing_backend: "skip_track"
+  limits:
+    max_download_gb: 25
+    max_total_runtime_min: 60
+
+report:
+  summarize_quantiles: [0.5, 0.95, 0.99]
+  include_system_fingerprint: true
+```
+
+---
+
+### 6️⃣.3 Matrix-Regeln (wie Runs generiert werden)
+
+**1) Modelle expandieren**
+
+* `selection.logical_model_ids` + `tags_any` → Menge von Logical Models
+* pro Logical Model werden **nur Artefakte** berücksichtigt, die zum Track passen:
+
+  * Track `backend` + `accepts_formats` + `quant` müssen kompatibel sein
+
+**2) Runs**
+Für jede Kombination:
+
+`(artifact) × (track) × (suite) × (case) × (repeat)`
+mit Warmup-Runs davor (nicht zählen).
+
+**3) Einheit
+
+---
+
 ### 7️⃣ System‑Metriken & Fingerprints
 
 #### System Fingerprint

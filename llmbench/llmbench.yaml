@@ -1,0 +1,23 @@
+schema_version: 1
+
+selection:
+  # Entweder by id...
+  logical_model_ids: ["ref_tiny", "ref_mainstream"]
+  # ...oder by tags (dann matching models):
+  tags_any: ["reference"]
+
+run:
+  tracks: ["llama_cpp.gguf.q4.vanilla"]
+  suites: ["micro", "chat"]
+  output_dir: "./results"
+  cache_dir: "~/.cache/llmbench"
+  fail_policy:
+    on_oom: "skip_case"       # skip_case | skip_model | abort
+    on_missing_backend: "skip_track"
+  limits:
+    max_download_gb: 25       # schützt vor “oops 70B gezogen”
+    max_total_runtime_min: 60 # optional
+
+report:
+  summarize_quantiles: [0.5, 0.95, 0.99]
+  include_system_fingerprint: true

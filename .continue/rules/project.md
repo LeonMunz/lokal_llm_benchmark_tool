@@ -1,0 +1,4 @@
+- Du darfst Dateien selbstständig suchen/öffnen/ändern.
+- Wenn ich “baue X ein” sage: finde alle betroffenen Stellen (Config, Loader, Pipeline, Tests, Docs).
+- Nach Änderungen: suche nach weiteren Referenzen, update Imports/Exports, update Tests falls vorhanden.
+- Wenn Unsicherheit: kurze Rückfrage, sonst implementieren + erklären welche Files geändert wurden.
